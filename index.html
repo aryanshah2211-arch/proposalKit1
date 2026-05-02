@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ProposalKit — Freelancer Document Generator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --teal-dark: #085041;
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-dark: #3C3489;
+    --gray-50: #F8F9FA;
+    --gray-100: #F1F3F5;
+    --gray-200: #E9ECEF;
+    --gray-300: #DEE2E6;
+    --gray-400: #CED4DA;
+    --gray-500: #ADB5BD;
+    --gray-600: #6C757D;
+    --gray-700: #495057;
+    --gray-800: #343A40;
+    --gray-900: #212529;
+    --white: #FFFFFF;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--gray-100);
+    color: var(--gray-900);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    background: var(--teal-light);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .brand-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gray-900);
+  }
+  .brand-tagline {
+    font-size: 12px;
+    color: var(--gray-500);
+    display: block;
+    line-height: 1;
+    margin-top: 1px;
+  }
+  .free-badge {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: var(--teal-light);
+    color: var(--teal-dark);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .free-badge::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--teal);
+    display: inline-block;
+  }
+
+  /* MAIN */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  /* TABS */
+  .tabs-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .tabs {
+    display: flex;
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 4px;
+    gap: 4px;
+  }
+  .tab-btn {
+    padding: 8px 28px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gray-600);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab-btn.active {
+    background: var(--gray-900);
+    color: var(--white);
+  }
+  .tab-btn:not(.active):hover {
+    background: var(--gray-100);
+    color: var(--gray-800);
+  }
+
+  /* SECTIONS */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* TWO COL LAYOUT */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 768px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  /* PANELS */
+  .panel {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 18px;
+  }
+
+  /* FORM FIELDS */
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gray-600);
+    margin-bottom: 5px;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--gray-900);
+    background: var(--white);
+    font-family: inherit;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(29,158,117,0.1);
+  }
+  .field textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+  .two-field { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .section-divider {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 18px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--gray-100);
+  }
+
+  /* BUTTONS */
+  .btn-primary {
+    width: 100%;
+    padding: 11px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .btn-teal { background: var(--teal); color: white; }
+  .btn-teal:hover { background: #178a64; }
+  .btn-purple { background: var(--purple); color: white; }
+  .btn-purple:hover { background: var(--purple-dark); }
+  .btn-secondary {
+    flex: 1;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray-200);
+    background: transparent;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gray-600);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover { background: var(--gray-50); color: var(--gray-800); }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+
+  /* OUTPUT BOX */
+  .output-box {
+    min-height: 300px;
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--gray-800);
+    white-space: pre-wrap;
+  }
+  .output-placeholder {
+    color: var(--gray-400);
+    font-style: italic;
+    text-align: center;
+    padding-top: 80px;
+    font-size: 13px;
+  }
+  .output-box.has-content { background: #F0FAF6; border-color: #9FE1CB; }
+
+  /* LOADING */
+  .loading-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    gap: 14px;
+    color: var(--gray-500);
+    font-size: 13px;
+  }
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--gray-200);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* METRICS */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+  }
+  @media (max-width: 600px) { .metrics { grid-template-columns: 1fr; } }
+  .metric-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    text-align: center;
+  }
+  .metric-val {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin-bottom: 4px;
+  }
+  .metric-label { font-size: 12px; color: var(--gray-500); line-height: 1.4; }
+
+  /* INVOICE PREVIEW */
+  .invoice-preview {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+  }
+  .inv-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .inv-from-name { font-size: 17px; font-weight: 700; color: var(--gray-900); margin-bottom: 3px; }
+  .inv-from-detail { font-size: 12px; color: var(--gray-500); line-height: 1.7; }
+  .inv-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+  .inv-number { font-size: 18px; font-weight: 700; color: var(--gray-900); text-align: right; }
+  .inv-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  @media (max-width: 600px) { .inv-meta { grid-template-columns: 1fr 1fr; } }
+  .inv-meta-item {}
+  .inv-meta-label { font-size: 11px; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+  .inv-meta-val { font-size: 13px; font-weight: 500; color: var(--gray-800); }
+  .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  .inv-table th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--gray-400);
+    font-weight: 600;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .inv-table th:last-child { text-align: right; }
+  .inv-table td {
+    padding: 10px 0;
+    font-size: 13px;
+    color: var(--gray-800);
+    border-bottom: 1px solid var(--gray-100);
+    vertical-align: top;
+  }
+  .inv-table td:last-child { text-align: right; font-weight: 500; }
+  .inv-totals { display: flex; justify-content: flex-end; }
+  .inv-totals-inner { min-width: 200px; }
+  .inv-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    font-size: 13px;
+    color: var(--gray-600);
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .inv-total-row.grand {
+    padding-top: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gray-900);
+    border-bottom: none;
+  }
+  .inv-payment {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--gray-200);
+    font-size: 12px;
+    color: var(--gray-500);
+    line-height: 1.8;
+  }
+  .inv-payment strong { color: var(--gray-700); }
+  .inv-note {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: var(--teal-light);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--teal-dark);
+    font-style: italic;
+  }
+
+  /* PRINT STYLES */
+  @media print {
+    body { background: white; }
+    .topbar, .tabs-wrapper, .panel, .metrics, .btn-row, .inv-actions { display: none !important; }
+    .main { padding: 0; max-width: 100%; }
+    .two-col { grid-template-columns: 1fr; }
+    #invoice-output-col { display: block !important; }
+    .invoice-preview { box-shadow: none; border: none; padding: 20px; }
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--gray-900);
+    color: white;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.25s;
+    z-index: 999;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--gray-400);
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">📄</div>
+    <div>
+      <div class="brand-name">ProposalKit</div>
+      <span class="brand-tagline">Freelancer document generator</span>
+    </div>
+  </div>
+  <div class="free-badge">free to use</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TABS -->
+  <div class="tabs-wrapper">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('proposal', this)">📝 Proposal Generator</button>
+      <button class="tab-btn" onclick="switchTab('invoice', this)">🧾 Invoice Generator</button>
+    </div>
+  </div>
+
+  <!-- ===== PROPOSAL TAB ===== -->
+  <div id="proposal" class="section active">
+    <div class="two-col">
+
+      <!-- LEFT: Form -->
+      <div class="panel">
+        <div class="panel-title">Proposal details</div>
+        <p style="font-size:12px;color:var(--gray-400);margin-bottom:16px;">All fields are pre-filled with sample data. Edit anything, then generate.</p>
+
+        <div class="section-divider">From (you)</div>
+        <div class="two-field">
+          <div class="field"><label>Your name</label><input id="p_your_name" value="Arjun Mehta" /></div>
+          <div class="field"><label>Your company</label><input id="p_your_company" value="AM Design Studio" /></div>
+        </div>
+        <div class="field"><label>Your email</label><input id="p_your_email" value="arjun@amdesign.in" /></div>
+
+        <div class="section-divider">To (client)</div>
+        <div class="two-field">
+          <div class="field"><label>Client name</label><input id="p_client_name" value="Priya Sharma" /></div>
+          <div class="field"><label>Client company</label><input id="p_client_company" value="Nova Tech Pvt. Ltd." /></div>
+        </div>
+
+        <div class="section-divider">Project info</div>
+        <div class="field">
+          <label>Project type</label>
+          <select id="p_project_type">
+            <option>UI/UX Design</option>
+            <option>Web Development</option>
+            <option>Mobile App Development</option>
+            <option>Copywriting & Content</option>
+            <option>Social Media Management</option>
+            <option>Video Editing</option>
+            <option>Branding & Identity</option>
+            <option>SEO & Digital Marketing</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Describe the project briefly</label>
+          <textarea id="p_description">Redesign the client dashboard for a SaaS product — 5 screens, mobile + desktop, includes wireframes and 2 revision rounds.</textarea>
+        </div>
+        <div class="two-field">
+          <div class="field"><label>Budget (₹)</label><input id="p_budget" value="₹85,000" /></div>
+          <div class="field"><label>Timeline</label><input id="p_timeline" value="3 weeks" /></div>
+        </div>
+        <div class="field">
+          <label>Tone</label>
+          <select id="p_tone">
+            <option>Professional and warm</option>
+            <option>Highly formal and corporate</option>
+            <option>Friendly and conversational</option>
+            <option>Confident and direct</option>
+          </select>
+        </div>
+
+        <button class="btn-primary btn-purple" onclick="generateProposal()">
+          <span id="p_btn_text">✨ Generate Proposal</span>
+        </button>
+      </div>
+
+      <!-- RIGHT: Output -->
+      <div class="panel">
+        <div class="panel-title">AI-generated proposal</div>
+        <div class="output-box" id="proposal_output">
+          <div class="output-placeholder">Fill in the details and click "Generate Proposal" to see your professional project proposal here.</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="copyProposal()">📋 Copy</button>
+          <button class="btn-secondary" onclick="generateProposal()">🔄 Regenerate</button>
+          <button class="btn-secondary" onclick="makeFormal()">🎩 Make Formal</button>
+          <button class="btn-secondary" onclick="makeFriendly()">😊 Make Friendly</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- METRICS -->
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-val">~45 min</div>
+        <div class="metric-label">Time saved per proposal vs writing from scratch</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">3–8×</div>
+        <div class="metric-label">Proposals a freelancer sends per week on average</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">4–6 hrs</div>
+        <div class="metric-label">Hours reclaimed every week for actual work</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== INVOICE TAB ===== -->
+  <div id="invoice" class="section">
+    <div class="two-col">
+
+      <!-- LEFT: Invoice Form -->
+      <div class="panel">
+        <div class="panel-title">Invoice details</div>
+
+        <div class="section-divider">From (you)</div>
+        <div class="two-field">
+          <div class="field"><label>Your name</label><input id="i_your_name" value="Arjun Mehta" oninput="updateInvoice()" /></div>
+          <div class="field"><label>Your company</label><input id="i_your_company" value="AM Design Studio" oninput="updateInvoice()" /></div>
+        </div>
+        <div class="two-field">
+          <div class="field"><label>Your email</label><input id="i_your_email" value="arjun@amdesign.in" oninput="updateInvoice()" /></div>
+          <div class="field"><label>Your phone / UPI</label><input id="i_your_phone" value="+91 98765 43210" oninput="updateInvoice()" /></div>
+        </div>
+        <div class="field"><label>Bank / UPI payment details</label><input id="i_payment" value="UPI: arjun@hdfcbank | A/C: 502XXXXXXXX | IFSC: HDFC0001234" oninput="updateInvoice()" /></div>
+
+        <div class="section-divider">To (client)</div>
+        <div class="two-field">
+          <div class="field"><label>Client name</label><input id="i_client_name" value="Nova Tech Pvt. Ltd." oninput="updateInvoice()" /></div>
+          <div class="field"><label>Client email</label><input id="i_client_email" value="accounts@novatech.in" oninput="updateInvoice()" /></div>
+        </div>
+
+        <div class="section-divider">Invoice info</div>
+        <div class="two-field">
+          <div class="field"><label>Invoice number</label><input id="i_inv_number" value="INV-2026-047" oninput="updateInvoice()" /></div>
+          <div class="field">
+            <label>Currency</label>
+            <select id="i_currency" onchange="updateInvoice()">
+              <option value="₹">INR (₹)</option>
+              <option value="$">USD ($)</option>
+              <option value="£">GBP (£)</option>
+              <option value="€">EUR (€)</option>
+            </select>
+          </div>
+        </div>
+        <div class="two-field">
+          <div class="field"><label>Issue date</label><input type="date" id="i_issue_date" oninput="updateInvoice()" /></div>
+          <div class="field"><label>Due date</label><input type="date" id="i_due_date" oninput="updateInvoice()" /></div>
+        </div>
+
+        <div class="section-divider">Services</div>
+        <div class="field">
+          <label>Services rendered — one per line as: Service name — amount</label>
+          <textarea id="i_services" rows="5" oninput="updateInvoice()">Dashboard UI Design (5 screens) — 60000
+Mobile responsive variants — 15000
+2 revision rounds + Figma handoff — 10000</textarea>
+        </div>
+        <div class="two-field">
+          <div class="field">
+            <label>GST / Tax</label>
+            <select id="i_gst" onchange="updateInvoice()">
+              <option value="0">No tax</option>
+              <option value="5">GST 5%</option>
+              <option value="12">GST 12%</option>
+              <option value="18" selected>GST 18%</option>
+            </select>
+          </div>
+          <div class="field"><label>Notes (optional)</label><input id="i_notes" value="Payment due within 15 days." oninput="updateInvoice()" /></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Invoice Preview -->
+      <div id="invoice-output-col">
+        <div class="invoice-preview" id="invoice_preview">
+          <!-- Rendered by JS -->
+        </div>
+        <div class="btn-row inv-actions" style="margin-top:12px;">
+          <button class="btn-secondary" onclick="copyInvoiceText()">📋 Copy as text</button>
+          <button class="btn-secondary" onclick="window.print()">🖨️ Print / Save PDF</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footer">Built with AI · ProposalKit · 2026</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── UTILITY ────────────────────────────────────────────────────────────────
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function formatMoney(num, sym) {
+  return sym + Number(num).toLocaleString('en-IN');
+}
+
+// ─── SET DEFAULT DATES ───────────────────────────────────────────────────────
+
+(function setDates() {
+  const today = new Date();
+  const due = new Date();
+  due.setDate(due.getDate() + 15);
+  const fmt = d => d.toISOString().split('T')[0];
+  document.getElementById('i_issue_date').value = fmt(today);
+  document.getElementById('i_due_date').value = fmt(due);
+})();
+
+// ─── PROPOSAL GENERATOR ─────────────────────────────────────────────────────
+
+let lastProposalInputs = null;
+
+async function generateProposal(extraInstruction = '') {
+  const inputs = {
+    your_name: document.getElementById('p_your_name').value,
+    your_company: document.getElementById('p_your_company').value,
+    your_email: document.getElementById('p_your_email').value,
+    client_name: document.getElementById('p_client_name').value,
+    client_company: document.getElementById('p_client_company').value,
+    project_type: document.getElementById('p_project_type').value,
+    description: document.getElementById('p_description').value,
+    budget: document.getElementById('p_budget').value,
+    timeline: document.getElementById('p_timeline').value,
+    tone: document.getElementById('p_tone').value,
+  };
+  lastProposalInputs = inputs;
+
+  const outputBox = document.getElementById('proposal_output');
+  outputBox.className = 'output-box';
+  outputBox.innerHTML = `<div class="loading-wrap"><div class="spinner"></div><span>Writing your proposal...</span></div>`;
+  document.getElementById('p_btn_text').textContent = '⏳ Generating...';
+
+  const systemPrompt = `You are an expert freelance proposal writer. Write proposals that win clients.`;
+
+  const userPrompt = `Write a professional project proposal with the following details:
+
+Freelancer: ${inputs.your_name} from ${inputs.your_company} (${inputs.your_email})
+Client: ${inputs.client_name} at ${inputs.client_company}
+Project type: ${inputs.project_type}
+Project description: ${inputs.description}
+Budget: ${inputs.budget}
+Timeline: ${inputs.timeline}
+Tone: ${inputs.tone}
+
+${extraInstruction}
+
+Rules:
+1. Start with the CLIENT'S GOAL or PROBLEM — never start with "I am" or "My name is"
+2. Describe your approach in 2–3 clear sentences
+3. List deliverables as a short bullet list (3–5 items max)
+4. State timeline and investment clearly
+5. End with a specific, confident call to action
+6. Keep it under 220 words
+7. No buzzwords, no filler, no corporate jargon
+8. Tone should be: ${inputs.tone}
+
+Format the output cleanly with line breaks between sections. Do not use markdown headers.`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 600,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userPrompt }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || 'API error');
+    }
+
+    const data = await response.json();
+    const text = data.content?.[0]?.text || '';
+
+    outputBox.className = 'output-box has-content';
+    outputBox.textContent = text;
+  } catch (err) {
+    outputBox.className = 'output-box';
+    outputBox.innerHTML = `<div style="color:#c0392b;font-size:13px;padding:20px;">
+      <strong>Could not connect to AI.</strong><br><br>
+      If you are running this file locally (file://), the API call is blocked by the browser.<br><br>
+      <strong>Fix:</strong> Upload this file to Replit, Netlify, or any web server — then it will work perfectly.<br><br>
+      <em>Error: ${err.message}</em>
+    </div>`;
+  }
+
+  document.getElementById('p_btn_text').textContent = '✨ Generate Proposal';
+}
+
+function makeFormal() {
+  generateProposal('Rewrite this in a highly formal, corporate, and authoritative tone. Use elevated vocabulary.');
+}
+
+function makeFriendly() {
+  generateProposal('Rewrite this in a warm, friendly, and conversational tone — like talking to a colleague you respect.');
+}
+
+function copyProposal() {
+  const text = document.getElementById('proposal_output').textContent;
+  if (!text || text.includes('Fill in the details')) {
+    showToast('Generate a proposal first!');
+    return;
+  }
+  navigator.clipboard.writeText(text).then(() => showToast('✓ Proposal copied to clipboard!'));
+}
+
+// ─── INVOICE GENERATOR ──────────────────────────────────────────────────────
+
+function parseServices(raw) {
+  return raw.split('\n')
+    .map(line => line.trim())
+    .filter(line => line.length > 0)
+    .map(line => {
+      const parts = line.split('—');
+      if (parts.length >= 2) {
+        const name = parts.slice(0, parts.length - 1).join('—').trim();
+        const amount = parseFloat(parts[parts.length - 1].replace(/[^0-9.]/g, '')) || 0;
+        return { name, amount };
+      }
+      return { name: line, amount: 0 };
+    });
+}
+
+function updateInvoice() {
+  const sym = document.getElementById('i_currency').value;
+  const yourName = document.getElementById('i_your_name').value || 'Your Name';
+  const yourCompany = document.getElementById('i_your_company').value || '';
+  const yourEmail = document.getElementById('i_your_email').value || '';
+  const yourPhone = document.getElementById('i_your_phone').value || '';
+  const payment = document.getElementById('i_payment').value || '';
+  const clientName = document.getElementById('i_client_name').value || 'Client Name';
+  const clientEmail = document.getElementById('i_client_email').value || '';
+  const invNumber = document.getElementById('i_inv_number').value || 'INV-001';
+  const issueDate = document.getElementById('i_issue_date').value || '';
+  const dueDate = document.getElementById('i_due_date').value || '';
+  const servicesRaw = document.getElementById('i_services').value || '';
+  const gstPct = parseFloat(document.getElementById('i_gst').value) || 0;
+  const notes = document.getElementById('i_notes').value || '';
+
+  const services = parseServices(servicesRaw);
+  const subtotal = services.reduce((s, item) => s + item.amount, 0);
+  const gstAmount = Math.round(subtotal * gstPct / 100);
+  const total = subtotal + gstAmount;
+
+  const fmtDate = (d) => {
+    if (!d) return '—';
+    const [y, m, day] = d.split('-');
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
+  };
+
+  const serviceRows = services.map(s => `
+    <tr>
+      <td>${s.name}</td>
+      <td style="text-align:right;font-weight:500;">${s.amount > 0 ? formatMoney(s.amount, sym) : '—'}</td>
+    </tr>
+  `).join('');
+
+  const preview = document.getElementById('invoice_preview');
+  preview.innerHTML = `
+    <div class="inv-header">
+      <div>
+        <div class="inv-from-name">${yourName}${yourCompany ? ' — ' + yourCompany : ''}</div>
+        <div class="inv-from-detail">
+          ${yourEmail ? yourEmail + '<br>' : ''}
+          ${yourPhone || ''}
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div class="inv-label">Invoice</div>
+        <div class="inv-number">${invNumber}</div>
+      </div>
+    </div>
+
+    <div class="inv-meta">
+      <div class="inv-meta-item">
+        <div class="inv-meta-label">Billed to</div>
+        <div class="inv-meta-val">${clientName}<br><span style="font-size:11px;color:var(--gray-400)">${clientEmail}</span></div>
+      </div>
+      <div class="inv-meta-item">
+        <div class="inv-meta-label">Issue date</div>
+        <div class="inv-meta-val">${fmtDate(issueDate)}</div>
+      </div>
+      <div class="inv-meta-item">
+        <div class="inv-meta-label">Due date</div>
+        <div class="inv-meta-val" style="color:#c0392b;font-weight:600;">${fmtDate(dueDate)}</div>
+      </div>
+      <div class="inv-meta-item">
+        <div class="inv-meta-label">Currency</div>
+        <div class="inv-meta-val">${sym === '₹' ? 'INR' : sym === '$' ? 'USD' : sym === '£' ? 'GBP' : 'EUR'}</div>
+      </div>
+    </div>
+
+    <table class="inv-table">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th style="text-align:right;">Amount</th>
+        </tr>
+      </thead>
+      <tbody>${serviceRows}</tbody>
+    </table>
+
+    <div class="inv-totals">
+      <div class="inv-totals-inner">
+        <div class="inv-total-row">
+          <span>Subtotal</span>
+          <span>${formatMoney(subtotal, sym)}</span>
+        </div>
+        ${gstPct > 0 ? `<div class="inv-total-row">
+          <span>GST ${gstPct}%</span>
+          <span>${formatMoney(gstAmount, sym)}</span>
+        </div>` : ''}
+        <div class="inv-total-row grand">
+          <span>Total Due</span>
+          <span style="color:var(--teal);">${formatMoney(total, sym)}</span>
+        </div>
+      </div>
+    </div>
+
+    ${payment ? `<div class="inv-payment"><strong>Payment details:</strong><br>${payment}</div>` : ''}
+    ${notes ? `<div class="inv-note">${notes}</div>` : ''}
+  `;
+}
+
+function copyInvoiceText() {
+  const sym = document.getElementById('i_currency').value;
+  const services = parseServices(document.getElementById('i_services').value);
+  const subtotal = services.reduce((s, i) => s + i.amount, 0);
+  const gstPct = parseFloat(document.getElementById('i_gst').value) || 0;
+  const gstAmount = Math.round(subtotal * gstPct / 100);
+  const total = subtotal + gstAmount;
+
+  const text = `INVOICE: ${document.getElementById('i_inv_number').value}
+From: ${document.getElementById('i_your_name').value} — ${document.getElementById('i_your_company').value}
+To: ${document.getElementById('i_client_name').value} (${document.getElementById('i_client_email').value})
+Issue date: ${document.getElementById('i_issue_date').value}
+Due date: ${document.getElementById('i_due_date').value}
+
+SERVICES:
+${services.map(s => `  ${s.name} — ${formatMoney(s.amount, sym)}`).join('\n')}
+
+Subtotal: ${formatMoney(subtotal, sym)}
+${gstPct > 0 ? `GST ${gstPct}%: ${formatMoney(gstAmount, sym)}\n` : ''}TOTAL DUE: ${formatMoney(total, sym)}
+
+Payment: ${document.getElementById('i_payment').value}`;
+
+  navigator.clipboard.writeText(text).then(() => showToast('✓ Invoice copied to clipboard!'));
+}
+
+// Init invoice on load
+updateInvoice();
+</script>
+</body>
+</html>
